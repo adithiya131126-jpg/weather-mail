@@ -40,9 +40,9 @@ jobs:
           RECEIVER_EMAIL: ${{ secrets.RECEIVER_EMAIL }}
         run: |
           missing=""
-          [ -z "$SENDER_EMAIL" ] && missing="$missing SENDER_EMAIL"
-          [ -z "$SENDER_APP_PASSWORD" ] && missing="$missing SENDER_APP_PASSWORD"
-          [ -z "$RECEIVER_EMAIL" ] && missing="$missing RECEIVER_EMAIL"
+          if [ -z "$SENDER_EMAIL" ]; then missing="$missing SENDER_EMAIL"; fi
+          if [ -z "$SENDER_APP_PASSWORD" ]; then missing="$missing SENDER_APP_PASSWORD"; fi
+          if [ -z "$RECEIVER_EMAIL" ]; then missing="$missing RECEIVER_EMAIL"; fi
           if [ -n "$missing" ]; then
             echo "::error::Missing repository secrets:$missing"
             echo "Add them in Settings > Secrets and variables > Actions."
