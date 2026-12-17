@@ -1,0 +1,8 @@
+.env
+.venv/
+logs/
+__pycache__/
+
+# Old duplicate copy of the project and zip archives
+weather_travel_agent/
+*.zip
