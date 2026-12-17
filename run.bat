@@ -13,7 +13,7 @@ if not exist ".venv\Scripts\python.exe" (
 )
 
 rem Install requirements.txt only when one of the packages is missing.
-".venv\Scripts\python.exe" -c "import requests, dotenv, groq, apscheduler, tzdata" >nul 2>nul
+".venv\Scripts\python.exe" -c "import requests, dotenv, tzdata" >nul 2>nul
 if errorlevel 1 (
     echo Installing requirements ...
     ".venv\Scripts\python.exe" -m pip install -r requirements.txt
