@@ -54,6 +54,7 @@ HOURS_AHEAD = 12
 FETCH_ATTEMPTS = 2
 FETCH_TIMEOUT_SECONDS = 10
 NEWS_ITEMS = 2                  # news items kept per group
+NEWS_ATTEMPTS = 3               # Google News can rate-limit (HTTP 429)
 EMAIL_RETRIES = 2               # extra send attempts after an email failure
 EMAIL_RETRY_WAIT_SECONDS = 5
 
@@ -314,7 +315,7 @@ def parse_news(raw, exclude_india=False):
     return items[:NEWS_ITEMS]
 
 
-def fetch_news(url, exclude_india=False, attempts=FETCH_ATTEMPTS):
+def fetch_news(url, exclude_india=False, attempts=NEWS_ATTEMPTS):
     """Download and parse one RSS feed. Raises AgentError after the last attempt."""
     error = "no response"
     for attempt in range(1, attempts + 1):
@@ -330,10 +331,11 @@ def fetch_news(url, exclude_india=False, attempts=FETCH_ATTEMPTS):
         except (requests.RequestException, ET.ParseError, ValueError,
                 TypeError) as exc:
             error = f"{type(exc).__name__}: {exc}"
-            log.warning("News attempt %d/%d failed (%s)", attempt, attempts,
-                        type(exc).__name__)
+            log.warning("News attempt %d/%d failed (%s)", attempt, attempts, error)
             if attempt < attempts:
-                time.sleep(2 * attempt)
+                # Google rate-limits (HTTP 429) busy or shared IPs; wait longer.
+                status = getattr(getattr(exc, "response", None), "status_code", None)
+                time.sleep(5 * attempt if status == 429 else 2 * attempt)
     raise AgentError(f"could not fetch the news feed ({error})")
 
 
